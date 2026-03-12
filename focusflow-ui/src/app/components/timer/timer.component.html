@@ -1,0 +1,17 @@
+
+
+<h2>{{ mode }}</h2>
+
+
+
+<div class="timer">
+  {{ minutes }} : {{ seconds < 10 ? '0' + seconds : seconds }}
+</div>
+
+
+<div class="controls">
+
+<button (click)="startTimer()">Start</button>
+<button (click)="pauseTimer()">Pause</button>
+<button (click)="resetTimer()">Reset</button>
+</div>

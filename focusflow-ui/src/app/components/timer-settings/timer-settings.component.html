@@ -1,0 +1,29 @@
+
+
+<h2>Timer Settings</h2>
+
+<form>
+
+  <label>
+    Study Minutes
+    <input type="number" [(ngModel)]="studyMinutes" name="studyMinutes">
+  </label>
+
+  <label>
+    Short Break Minutes
+    <input type="number" [(ngModel)]="breakMinutes" name="breakMinutes">
+  </label>
+
+  <label>
+    Long Break Minutes
+    <input type="number" [(ngModel)]="longBreakMinutes" name="longBreakMinutes">
+  </label>
+
+  <label>
+    Sessions Until Long Break
+    <input type="number" [(ngModel)]="intervalCount" name="intervalCount">
+  </label>
+
+  <button (click)="saveSettings()">Save</button>
+
+</form>
