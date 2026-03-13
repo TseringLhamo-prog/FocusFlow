@@ -3,6 +3,7 @@ import { Component } from
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TimerService, TimerSettings } from '../../services/timer.service';
 
 @Component({
   selector: 'app-timer-settings',
@@ -14,18 +15,55 @@ import { FormsModule } from '@angular/forms';
 
 export class TimerSettingsComponent {
 
-  studyMinutes = 25;
-  breakMinutes = 5;
-  longBreakMinutes = 15;
-  intervalCount = 4;
+  
+  settings!: TimerSettings;
 
-  saveSettings() {
-    console.log("Saved settings:", {
-      study: this.studyMinutes,
-      break: this.breakMinutes,
-      longBreak: this.longBreakMinutes,
-      intervals: this.intervalCount
-    });
-  }
+studyMinutes!: number;
+breakMinutes!: number;
+longBreakMinutes!: number;
+intervalCount!: number;
+
+constructor(private timerService: TimerService){}
+
+ngOnInit(){
+
+  this.settings = this.timerService.getSettings();
+
+  this.studyMinutes = this.settings.studyTimer.minutes;
+  this.breakMinutes = this.settings.breakTimer.minutes;
+  this.longBreakMinutes = this.settings.longBreakTimer.minutes;
+  this.intervalCount = this.settings.interval.numOfIntervalsForLongBreak;
+
+}
+  
+saveSettings() {
+
+  const newSettings: TimerSettings = {
+
+    studyTimer: {
+      minutes: this.studyMinutes,
+      seconds: 0
+    },
+
+    breakTimer: {
+      minutes: this.breakMinutes,
+      seconds: 0
+    },
+
+    longBreakTimer: {
+      minutes: this.longBreakMinutes,
+      seconds: 0
+    },
+
+    interval: {
+      numOfIntervalsForLongBreak: this.intervalCount,
+      numOfStudySessions: this.settings.interval.numOfStudySessions
+    }
+
+  };
+
+  this.timerService.updateSettings(newSettings);
+
+}
 
 }
