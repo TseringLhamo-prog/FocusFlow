@@ -24,4 +24,9 @@ public class DemoController {
         return "You are saved in the database";
     }
 
+    @GetMapping("/logout")
+    public String page4() {
+        return "logged out";
+    }
+
 }
