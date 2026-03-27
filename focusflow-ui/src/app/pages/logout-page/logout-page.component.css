@@ -1,0 +1,57 @@
+.logout-layout {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+}
+
+.logout-panel,
+.summary-panel,
+.summary-list {
+  display: grid;
+  gap: 18px;
+}
+
+.logout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.text-link {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.confirmation-card,
+.summary-card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.66);
+}
+
+.confirmation-card h4,
+.confirmation-card p,
+.summary-card strong,
+.summary-card p {
+  margin: 0;
+}
+
+.confirmation-card h4,
+.summary-card strong {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.confirmation-card p,
+.summary-card p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 960px) {
+  .logout-layout {
+    grid-template-columns: 1fr;
+  }
+}

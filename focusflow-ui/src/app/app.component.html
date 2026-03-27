@@ -1,5 +1,45 @@
+<div [class.auth-shell]="isPublicRoute" [class.app-shell]="!isPublicRoute">
+  @if (isPublicRoute) {
+    <header class="auth-header">
+      <div class="brand">
+        <span class="brand-mark">FF</span>
+        <div>
+          <p class="brand-kicker">Focus Starts Here</p>
+          <h1>{{ title }}</h1>
+        </div>
+      </div>
+    </header>
+  } @else {
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">FF</span>
+        <div>
+          <p class="brand-kicker">Study Dashboard</p>
+          <h1>{{ title }}</h1>
+        </div>
+      </div>
 
+      <p class="sidebar-copy">
+        Keep focus sessions, progress, and group accountability in one place.
+      </p>
 
-<app-timer></app-timer>
-<app-timer-settings></app-timer-settings>
-<router-outlet />
+      <nav class="nav-list" aria-label="Primary navigation">
+        @for (item of navigationItems; track item.path) {
+          <a
+            class="nav-link"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            <span class="nav-label">{{ item.label }}</span>
+            <span class="nav-description">{{ item.description }}</span>
+          </a>
+        }
+      </nav>
+    </aside>
+  }
+
+  <main [class.auth-content]="isPublicRoute" [class.content]="!isPublicRoute">
+    <router-outlet></router-outlet>
+  </main>
+</div>

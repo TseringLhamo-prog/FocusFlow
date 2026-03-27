@@ -1,29 +1,29 @@
-
-
-<h2>Timer Settings</h2>
-
-<form>
-
-  <label>
-    Study Minutes
-    <input type="number" [(ngModel)]="studyMinutes" name="studyMinutes">
+<form class="settings-form">
+  <label class="field">
+    <span>Study minutes</span>
+    <input type="number" [(ngModel)]="studyMinutes" name="studyMinutes" min="1">
   </label>
 
-  <label>
-    Short Break Minutes
-    <input type="number" [(ngModel)]="breakMinutes" name="breakMinutes">
+  <label class="field">
+    <span>Short break minutes</span>
+    <input type="number" [(ngModel)]="breakMinutes" name="breakMinutes" min="1">
   </label>
 
-  <label>
-    Long Break Minutes
-    <input type="number" [(ngModel)]="longBreakMinutes" name="longBreakMinutes">
+  <label class="field">
+    <span>Long break minutes</span>
+    <input type="number" [(ngModel)]="longBreakMinutes" name="longBreakMinutes" min="1">
   </label>
 
-  <label>
-    Sessions Until Long Break
-    <input type="number" [(ngModel)]="intervalCount" name="intervalCount">
+  <label class="field">
+    <span>Sessions until a long break</span>
+    <input type="number" [(ngModel)]="intervalCount" name="intervalCount" min="1">
   </label>
 
-  <button type = "button" (click)="saveSettings()">Save</button>
+  <div class="actions">
+    <button type="button" class="primary" (click)="saveSettings()">Save settings</button>
 
+    @if (saveMessage) {
+      <p class="save-message">{{ saveMessage }}</p>
+    }
+  </div>
 </form>

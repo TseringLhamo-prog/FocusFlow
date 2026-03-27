@@ -1,0 +1,53 @@
+<section class="page">
+  <header class="page-header">
+    <p class="eyebrow">Group Chat</p>
+    <h2 class="page-title">Study together without losing momentum.</h2>
+    <p class="page-subtitle">
+      The route uses the Angular-friendly name <strong>`group-chat`</strong> while the page title
+      stays readable for people.
+    </p>
+  </header>
+
+  <section class="chat-layout">
+    <article class="page-panel thread-panel">
+      <div class="thread-header">
+        <div>
+          <h3 class="section-title">Focus Circle</h3>
+          <p class="section-subtitle">3 people active right now</p>
+        </div>
+      </div>
+
+      <div class="message-list">
+        @for (message of messages; track message.author + message.time) {
+          <article class="message" [class.message-self]="message.isCurrentUser">
+            <div class="message-meta">
+              <strong>{{ message.author }}</strong>
+              <span>{{ message.time }}</span>
+            </div>
+            <p>{{ message.text }}</p>
+          </article>
+        }
+      </div>
+
+      <div class="composer">
+        <input
+          type="text"
+          placeholder="Share your next focus block..."
+          aria-label="Message draft"
+        >
+        <button type="button" class="primary">Send</button>
+      </div>
+    </article>
+
+    <aside class="page-panel prompts-panel">
+      <h3 class="section-title">Quick prompts</h3>
+      <p class="section-subtitle">Helpful starts for accountability without overthinking it.</p>
+
+      <div class="prompt-list">
+        @for (prompt of prompts; track prompt) {
+          <button type="button" class="ghost prompt-button">{{ prompt }}</button>
+        }
+      </div>
+    </aside>
+  </section>
+</section>

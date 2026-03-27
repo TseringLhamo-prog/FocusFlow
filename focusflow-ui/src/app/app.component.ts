@@ -1,18 +1,54 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import {TimerComponent} from './components/timer/timer.component'
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import {TimerSettingsComponent} from './components/timer-settings/timer-settings.component'
+type NavigationItem = {
+  label: string;
+  path: string;
+  description: string;
+};
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, TimerComponent, TimerSettingsComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 export class AppComponent {
-  title = 'focusflow-ui';
-}
+  private readonly router = inject(Router);
 
-//What standalone: true Means This component can exist on its own. It doesn't need to be declared in a module.
+  readonly title = 'FocusFlow';
+  readonly navigationItems: NavigationItem[] = [
+    {
+      label: 'Timer',
+      path: '/timer',
+      description: 'Run your next focus session.'
+    },
+    {
+      label: 'Settings',
+      path: '/settings',
+      description: 'Adjust your study rhythm.'
+    },
+    {
+      label: 'Insights',
+      path: '/insights',
+      description: 'Review progress and streaks.'
+    },
+    {
+      label: 'Group Chat',
+      path: '/group-chat',
+      description: 'Coordinate with your study circle.'
+    },
+    {
+      label: 'Logout',
+      path: '/logout',
+      description: 'Exit your session intentionally.'
+    }
+  ];
+
+  get isPublicRoute(): boolean {
+    const currentPath = this.router.url.split('?')[0];
+
+    return currentPath === '/' || currentPath === '/login' || currentPath === '/logout';
+  }
+}

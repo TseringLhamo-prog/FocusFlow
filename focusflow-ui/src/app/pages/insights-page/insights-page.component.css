@@ -1,0 +1,30 @@
+.insights-layout {
+  display: grid;
+  gap: 24px;
+}
+
+.trend-list {
+  display: grid;
+  gap: 16px;
+}
+
+.trend-card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.66);
+}
+
+.trend-card h4,
+.trend-card p {
+  margin: 0;
+}
+
+.trend-card h4 {
+  margin-bottom: 8px;
+}
+
+.trend-card p {
+  color: var(--muted);
+  line-height: 1.6;
+}

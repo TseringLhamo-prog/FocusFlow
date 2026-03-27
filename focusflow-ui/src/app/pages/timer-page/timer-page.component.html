@@ -1,0 +1,185 @@
+<section class="page">
+  @if (!selectedStudyType) {
+    <header class="page-header">
+      <p class="eyebrow">Timer</p>
+      <h2 class="page-title">Choose what you are studying first.</h2>
+      <p class="page-subtitle">
+        Start with a study type, then launch the timer once you know what subject or task you are
+        focusing on.
+      </p>
+    </header>
+
+    @if (studyTypes$ | async; as studyTypes) {
+      <section class="study-type-layout">
+        <section class="page-panel study-type-panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="section-title">Study types</h3>
+              <p class="section-subtitle">
+                Pick a subject to begin, or switch into edit mode to manage your list.
+              </p>
+            </div>
+
+            @if (!isEditingStudyTypes) {
+              <button type="button" class="ghost" (click)="openStudyTypeEditor(studyTypes)">
+                Edit study types
+              </button>
+            } @else {
+              <button type="button" class="ghost" (click)="closeStudyTypeEditor()">Done</button>
+            }
+          </div>
+
+          @if (!studyTypes.length && !isEditingStudyTypes) {
+            <div class="empty-state">
+              <h3>No study types yet</h3>
+              <p>
+                Add your first study type so the timer knows what subject or task you are working
+                on.
+              </p>
+              <button type="button" class="primary" (click)="openStudyTypeEditor(studyTypes)">
+                Add study type
+              </button>
+            </div>
+          } @else if (!isEditingStudyTypes) {
+            <div class="study-type-list">
+              @for (studyType of studyTypes; track studyType.id) {
+                <article class="study-type-item">
+                  <button
+                    type="button"
+                    class="play-button"
+                    (click)="startStudyType(studyType)"
+                    [attr.aria-label]="'Start ' + studyType.name"
+                  >
+                    <span class="play-icon"></span>
+                  </button>
+
+                  <div class="study-type-copy">
+                    <h4>{{ studyType.name }}</h4>
+                    <p>Start a focused timer for this study type.</p>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+
+          @if (isEditingStudyTypes) {
+            <div class="editor-panel">
+              <div class="add-study-type-row">
+                <input
+                  type="text"
+                  [(ngModel)]="newStudyTypeName"
+                  name="newStudyTypeName"
+                  placeholder="Add a new study type"
+                >
+                <button type="button" class="primary" (click)="addStudyType()">Add</button>
+              </div>
+
+              @if (studyTypes.length) {
+                <div class="editor-list">
+                  @for (studyType of studyTypes; track studyType.id) {
+                    <article class="editor-item">
+                      <input
+                        type="text"
+                        [(ngModel)]="studyTypeDrafts[studyType.id]"
+                        [name]="'studyType-' + studyType.id"
+                        placeholder="Study type name"
+                      >
+                      <button type="button" class="secondary" (click)="saveStudyType(studyType)">
+                        Save
+                      </button>
+                      <button type="button" class="ghost danger-button" (click)="deleteStudyType(studyType)">
+                        Delete
+                      </button>
+                    </article>
+                  }
+                </div>
+              } @else {
+                <p class="editor-empty">Your study types will appear here once you add one.</p>
+              }
+            </div>
+          }
+        </section>
+
+        @if (settings$ | async; as settings) {
+          <aside class="study-summary">
+            <section class="card-grid">
+              <article class="stat-card">
+                <span class="stat-label">Study</span>
+                <strong class="stat-value">{{ settings.studyTimer.minutes }} min</strong>
+                <p>Deep work sprint length</p>
+              </article>
+
+              <article class="stat-card">
+                <span class="stat-label">Short break</span>
+                <strong class="stat-value">{{ settings.breakTimer.minutes }} min</strong>
+                <p>Recovery time between focus sessions</p>
+              </article>
+
+              <article class="stat-card">
+                <span class="stat-label">Long break</span>
+                <strong class="stat-value">{{ settings.longBreakTimer.minutes }} min</strong>
+                <p>Reset block after your interval target</p>
+              </article>
+
+              <article class="stat-card">
+                <span class="stat-label">Cadence</span>
+                <strong class="stat-value">{{ settings.interval.numOfIntervalsForLongBreak }}</strong>
+                <p>Focus sessions before a long break</p>
+              </article>
+            </section>
+          </aside>
+        }
+      </section>
+    }
+  } @else {
+    <header class="page-header timer-view-head">
+      <div>
+        <p class="eyebrow">Timer</p>
+        <h2 class="page-title">{{ selectedStudyType.name }}</h2>
+        <p class="page-subtitle">
+          Your timer is now focused on this study type. You can go back at any time to choose a
+          different one.
+        </p>
+      </div>
+
+      <button type="button" class="ghost" (click)="returnToStudyTypes()">Back to study types</button>
+    </header>
+
+    @if (settings$ | async; as settings) {
+      <section class="card-grid">
+        <article class="stat-card">
+          <span class="stat-label">Study</span>
+          <strong class="stat-value">{{ settings.studyTimer.minutes }} min</strong>
+          <p>Deep work sprint length</p>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Short break</span>
+          <strong class="stat-value">{{ settings.breakTimer.minutes }} min</strong>
+          <p>Recovery time between focus sessions</p>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Long break</span>
+          <strong class="stat-value">{{ settings.longBreakTimer.minutes }} min</strong>
+          <p>Reset block after your interval target</p>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Cadence</span>
+          <strong class="stat-value">{{ settings.interval.numOfIntervalsForLongBreak }}</strong>
+          <p>Focus sessions before a long break</p>
+        </article>
+      </section>
+    }
+
+    <section class="page-panel timer-panel">
+      <div class="timer-study-type-banner">
+        <p class="timer-study-type-label">Current study type</p>
+        <h3>{{ selectedStudyType.name }}</h3>
+      </div>
+
+      <app-timer />
+    </section>
+  }
+</section>

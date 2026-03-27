@@ -1,0 +1,82 @@
+.chat-layout {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+}
+
+.thread-panel {
+  display: grid;
+  gap: 20px;
+}
+
+.message-list {
+  display: grid;
+  gap: 14px;
+}
+
+.message {
+  max-width: 82%;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 22px 22px 22px 8px;
+  background: rgba(255, 255, 255, 0.66);
+}
+
+.message-self {
+  justify-self: end;
+  border-radius: 22px 22px 8px 22px;
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.14), rgba(240, 196, 107, 0.18));
+}
+
+.message-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.message-meta span,
+.message p {
+  color: var(--muted);
+}
+
+.message p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.composer {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.prompts-panel {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+
+.prompt-list {
+  display: grid;
+  gap: 12px;
+}
+
+.prompt-button {
+  width: 100%;
+  justify-self: stretch;
+}
+
+@media (max-width: 960px) {
+  .chat-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .composer {
+    grid-template-columns: 1fr;
+  }
+
+  .message {
+    max-width: 100%;
+  }
+}

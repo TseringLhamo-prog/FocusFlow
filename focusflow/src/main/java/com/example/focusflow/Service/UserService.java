@@ -1,19 +1,36 @@
 package com.example.focusflow.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.example.focusflow.DTO.DailyStudyTotal;
 import com.example.focusflow.Model.User;
+import com.example.focusflow.Repositories.StudySessionRepository;
 import com.example.focusflow.Repositories.UserRepository;
+import com.example.focusflow.Engine.StudyStreakEngine;
 
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
 
-    public UserService(UserRepository userRepository) {
+    private final StudyStreakEngine studyStreakEngine;
+
+    private final StudySessionRepository studySessionRepository;
+
+    public UserService(UserRepository userRepository, StudySessionRepository studySessionRepository,
+            StudyStreakEngine studyStreakEngine) {
         this.userRepository = userRepository;
+        this.studySessionRepository = studySessionRepository;
+        this.studyStreakEngine = studyStreakEngine;
+    }
+
+    public User getById(long id) {
+
+        return userRepository.findById(id).orElseThrow(() -> new RuntimeException("User Does Not Exists"));
+
     }
 
     public User findOrCreateUser(String name, String email, String provider, String providerId) {
@@ -30,6 +47,19 @@ public class UserService {
 
                     return userRepository.save(user);
                 });
+    }
+
+    // Get Study Streak
+    public int calculateUserStudyStreak(Long userId) {
+
+        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("no user"));
+
+        List<DailyStudyTotal> dailyStudyMins = studySessionRepository.getDailyTotalsByUser(user);
+
+        int streak = studyStreakEngine.calculateStreak(dailyStudyMins);
+
+        return streak;
+
     }
 
 }

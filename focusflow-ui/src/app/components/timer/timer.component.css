@@ -1,10 +1,53 @@
+.timer-card {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: min(100%, 560px);
+  padding: clamp(24px, 5vw, 40px);
+}
+
+.timer-phase {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .timer {
-  font-size: 60px;
-  font-weight: bold;
-  margin: 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(3.5rem, 10vw, 6rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.timer-separator {
+  color: var(--muted);
+}
+
+.timer-caption {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
 
 .controls button {
-  margin: 5px;
-  padding: 10px 20px;
+  min-width: 120px;
+}
+
+.controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }

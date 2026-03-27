@@ -1,0 +1,60 @@
+<section class="landing-layout">
+  <div class="landing-copy">
+    <p class="eyebrow">Study Better Together</p>
+    <h2 class="landing-title">FocusFlow brings your study routine, momentum, and community into one place.</h2>
+    <p class="landing-description">
+      Stay consistent with a focus timer, build motivation through study streaks, review your
+      progress with insights, and stay connected through group chat.
+    </p>
+
+    <div class="feature-grid">
+      @for (feature of features; track feature.title) {
+        <article class="feature-card">
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.description }}</p>
+        </article>
+      }
+    </div>
+  </div>
+
+  <aside class="page-panel sign-in-panel">
+    <div class="sign-in-head">
+      <p class="sign-in-kicker">Welcome Back</p>
+      <h3>Continue with Google</h3>
+      <p class="sign-in-copy">
+        Access your timer, streaks, insights, and study group with one sign-in.
+      </p>
+    </div>
+
+    <div class="sign-in-action">
+      <button type="button" class="google-button" (click)="continueWithGoogle()">
+        <span class="provider-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path
+              fill="#EA4335"
+              d="M12 10.2v3.95h5.49c-.24 1.27-.96 2.35-2.04 3.08l3.3 2.56c1.92-1.77 3.03-4.38 3.03-7.49 0-.73-.07-1.43-.2-2.1H12Z"
+            />
+            <path
+              fill="#4285F4"
+              d="M12 22c2.75 0 5.05-.91 6.73-2.47l-3.3-2.56c-.91.61-2.08.98-3.43.98-2.64 0-4.88-1.78-5.68-4.18H2.91v2.64A10.16 10.16 0 0 0 12 22Z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M6.32 13.77a6.1 6.1 0 0 1 0-3.54V7.59H2.91a10.01 10.01 0 0 0 0 8.82l3.41-2.64Z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 6.05c1.49 0 2.83.51 3.88 1.52l2.91-2.91C17.04 3.03 14.75 2 12 2 8.03 2 4.59 4.27 2.91 7.59l3.41 2.64c.8-2.4 3.04-4.18 5.68-4.18Z"
+            />
+          </svg>
+        </span>
+        <span class="google-button-copy">
+          <strong>Continue with Google</strong>
+          <small>Secure single sign-in</small>
+        </span>
+      </button>
+
+      <p class="sign-in-note">Simple sign-in for students, teams, and accountability partners.</p>
+    </div>
+  </aside>
+</section>

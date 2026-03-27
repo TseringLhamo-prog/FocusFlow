@@ -1,17 +1,23 @@
+<div class="timer-card">
+  <p class="timer-phase">{{ modeLabel }}</p>
 
+  <div class="timer">
+    <span>{{ minutes }}</span>
+    <span class="timer-separator">:</span>
+    <span>{{ displaySeconds }}</span>
+  </div>
 
-<h2>{{ mode }}</h2>
+  <p class="timer-caption">
+    Session {{ sessionCount + 1 }} in your current focus cycle
+  </p>
 
-
-
-<div class="timer">
-  {{ minutes }} : {{ seconds < 10 ? '0' + seconds : seconds }}
-</div>
-
-
-<div class="controls">
-
-<button (click)="startTimer()">Start</button>
-<button (click)="pauseTimer()">Pause</button>
-<button (click)="resetTimer()">Reset</button>
+  <div class="controls">
+    <button type="button" class="primary" (click)="startTimer()" [disabled]="isRunning">
+      Start
+    </button>
+    <button type="button" class="secondary" (click)="pauseTimer()" [disabled]="!isRunning">
+      Pause
+    </button>
+    <button type="button" class="ghost" (click)="resetTimer()">Reset</button>
+  </div>
 </div>

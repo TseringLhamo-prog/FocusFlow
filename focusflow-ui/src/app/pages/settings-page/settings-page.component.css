@@ -1,0 +1,8 @@
+.settings-layout {
+  display: grid;
+  gap: 24px;
+}
+
+.settings-copy {
+  max-width: 520px;
+}

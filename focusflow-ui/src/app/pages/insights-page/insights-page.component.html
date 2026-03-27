@@ -1,0 +1,37 @@
+<section class="page">
+  <header class="page-header">
+    <p class="eyebrow">Insights</p>
+    <h2 class="page-title">See what your focus habits are telling you.</h2>
+    <p class="page-subtitle">
+      This page gives you a home for progress snapshots, patterns, and coaching-style prompts.
+    </p>
+  </header>
+
+  <section class="card-grid">
+    @for (card of insightCards; track card.label) {
+      <article class="stat-card">
+        <span class="stat-label">{{ card.label }}</span>
+        <strong class="stat-value">{{ card.value }}</strong>
+        <p>{{ card.detail }}</p>
+      </article>
+    }
+  </section>
+
+  <section class="page-panel insights-layout">
+    <div>
+      <h3 class="section-title">Pattern highlights</h3>
+      <p class="section-subtitle">
+        A lightweight interpretation layer helps the page feel actionable instead of just numeric.
+      </p>
+    </div>
+
+    <div class="trend-list">
+      @for (item of trendItems; track item.title) {
+        <article class="trend-card">
+          <h4>{{ item.title }}</h4>
+          <p>{{ item.detail }}</p>
+        </article>
+      }
+    </div>
+  </section>
+</section>

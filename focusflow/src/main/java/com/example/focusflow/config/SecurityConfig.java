@@ -18,11 +18,16 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-        http.authorizeHttpRequests(requests -> requests.requestMatchers("/api/public").permitAll()
-                .anyRequest().authenticated())
+        http.authorizeHttpRequests(requests -> requests.requestMatchers("/api/private").authenticated()
+
+                .anyRequest().permitAll())
                 .oauth2Login(oauth -> oauth.successHandler(oAuth2LoginSuccessHandler));
+
+        http.csrf(csrf -> csrf.disable());
 
         return http.build();
 
     }
 }
+
+// requestMatchers("/api/public").permitAll(). anyRequest().authenticated())
