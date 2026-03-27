@@ -1,37 +1,108 @@
 <section class="page">
   <header class="page-header">
     <p class="eyebrow">Insights</p>
-    <h2 class="page-title">See what your focus habits are telling you.</h2>
+    <h2 class="page-title">See your study history across the month.</h2>
     <p class="page-subtitle">
-      This page gives you a home for progress snapshots, patterns, and coaching-style prompts.
+      Review total study time by day, inspect saved sessions, and keep an eye on your current
+      streak.
     </p>
   </header>
 
-  <section class="card-grid">
-    @for (card of insightCards; track card.label) {
-      <article class="stat-card">
-        <span class="stat-label">{{ card.label }}</span>
-        <strong class="stat-value">{{ card.value }}</strong>
-        <p>{{ card.detail }}</p>
-      </article>
-    }
-  </section>
-
-  <section class="page-panel insights-layout">
-    <div>
-      <h3 class="section-title">Pattern highlights</h3>
-      <p class="section-subtitle">
-        A lightweight interpretation layer helps the page feel actionable instead of just numeric.
-      </p>
-    </div>
-
-    <div class="trend-list">
-      @for (item of trendItems; track item.title) {
-        <article class="trend-card">
-          <h4>{{ item.title }}</h4>
-          <p>{{ item.detail }}</p>
+  @if (isLoading) {
+    <section class="page-panel loading-panel">
+      <p>Loading your study history...</p>
+    </section>
+  } @else if (errorMessage) {
+    <section class="page-panel loading-panel error-panel">
+      <p>{{ errorMessage }}</p>
+    </section>
+  } @else {
+    <section class="card-grid">
+      @for (card of insightCards; track card.label) {
+        <article class="stat-card">
+          <span class="stat-label">{{ card.label }}</span>
+          <strong class="stat-value">{{ card.value }}</strong>
+          <p>{{ card.detail }}</p>
         </article>
       }
-    </div>
-  </section>
+    </section>
+
+    <section class="page-panel insights-layout">
+      <div class="calendar-shell">
+        <div class="calendar-head">
+          <div>
+            <h3 class="section-title">{{ monthLabel }}</h3>
+            <p class="section-subtitle">
+              Click a day to see the saved sessions behind that total.
+            </p>
+          </div>
+
+          <div class="calendar-nav">
+            <button type="button" class="ghost" (click)="goToPreviousMonth()">Previous</button>
+            <button type="button" class="ghost" (click)="goToNextMonth()">Next</button>
+          </div>
+        </div>
+
+        <div class="weekday-row">
+          @for (label of weekdayLabels; track label) {
+            <span>{{ label }}</span>
+          }
+        </div>
+
+        <div class="calendar-grid">
+          @for (day of calendarDays; track day.isoDate) {
+            <button
+              type="button"
+              class="calendar-day"
+              [class.outside-month]="!day.isCurrentMonth"
+              [class.selected]="day.isoDate === selectedDateIso"
+              [class.has-study]="day.studyMinutes > 0"
+              (click)="selectDay(day)"
+            >
+              <span class="calendar-day-number">{{ day.dayNumber }}</span>
+
+              @if (day.studyMinutes > 0) {
+                <strong>{{ formatMinutes(day.studyMinutes) }}</strong>
+                <small>{{ day.sessionCount }} study session{{ day.sessionCount === 1 ? '' : 's' }}</small>
+              } @else {
+                <small>No study logged</small>
+              }
+            </button>
+          }
+        </div>
+      </div>
+
+      <aside class="day-detail">
+        <div>
+          <h3 class="section-title">{{ selectedDayLabel }}</h3>
+          <p class="section-subtitle">
+            Each saved timer phase for the selected day appears here.
+          </p>
+        </div>
+
+        @if (selectedDaySessions.length) {
+          <div class="session-list">
+            @for (session of selectedDaySessions; track session.id) {
+              <article class="session-card">
+                <div class="session-head">
+                  <h4>{{ getSessionHeadline(session) }}</h4>
+                  <span class="session-type" [class.break-session]="session.sessionType !== 'study'">
+                    {{ session.sessionType === 'study' ? 'Study' : 'Break' }}
+                  </span>
+                </div>
+
+                <p>{{ formatSessionWindow(session) }}</p>
+                <strong>{{ formatMinutes(session.durationMinutes ?? 0) }}</strong>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="empty-day">
+            <h4>No sessions saved</h4>
+            <p>Finish a timer cycle on this day and it will appear here automatically.</p>
+          </div>
+        }
+      </aside>
+    </section>
+  }
 </section>

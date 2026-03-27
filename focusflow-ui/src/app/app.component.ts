@@ -1,5 +1,7 @@
+import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { UserService } from './services/user.service';
 
 type NavigationItem = {
   label: string;
@@ -10,14 +12,16 @@ type NavigationItem = {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [AsyncPipe, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 export class AppComponent {
   private readonly router = inject(Router);
+  private readonly userService = inject(UserService);
 
   readonly title = 'FocusFlow';
+  readonly currentUser$ = this.userService.currentUser$;
   readonly navigationItems: NavigationItem[] = [
     {
       label: 'Timer',
@@ -25,19 +29,14 @@ export class AppComponent {
       description: 'Run your next focus session.'
     },
     {
-      label: 'Settings',
-      path: '/settings',
-      description: 'Adjust your study rhythm.'
-    },
-    {
       label: 'Insights',
       path: '/insights',
       description: 'Review progress and streaks.'
     },
     {
-      label: 'Group Chat',
-      path: '/group-chat',
-      description: 'Coordinate with your study circle.'
+      label: 'Settings',
+      path: '/settings',
+      description: 'Adjust your study rhythm.'
     },
     {
       label: 'Logout',
@@ -45,6 +44,14 @@ export class AppComponent {
       description: 'Exit your session intentionally.'
     }
   ];
+
+  ngOnInit(): void {
+    this.userService.loadCurrentUser().subscribe({
+      error: (error) => {
+        console.error('Failed to load the current user.', error);
+      }
+    });
+  }
 
   get isPublicRoute(): boolean {
     const currentPath = this.router.url.split('?')[0];

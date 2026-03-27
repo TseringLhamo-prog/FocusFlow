@@ -1,5 +1,7 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { BehaviorSubject, Observable, forkJoin, map, switchMap, tap, throwError } from 'rxjs';
+import { buildBackendUrl } from '../core/config/auth.config';
 
 export type StudyType = {
   id: number;
@@ -11,54 +13,75 @@ export type StudyType = {
   providedIn: 'root'
 })
 export class StudyTypeService {
-  private nextId = 1;
-
+  private readonly http = inject(HttpClient);
   private readonly studyTypesSubject = new BehaviorSubject<StudyType[]>([]);
+  private readonly activeStudyTypesSubject = new BehaviorSubject<StudyType[]>([]);
 
   readonly studyTypes$ = this.studyTypesSubject.asObservable();
+  readonly activeStudyTypes$ = this.activeStudyTypesSubject.asObservable();
 
-  getActiveStudyTypes(): StudyType[] {
-    return this.studyTypesSubject.value.filter((studyType) => studyType.active);
+  getStudyTypesSnapshot(): StudyType[] {
+    return this.studyTypesSubject.value;
   }
 
-  addStudyType(name: string): void {
+  loadStudyTypes(userId: number): Observable<StudyType[]> {
+    return forkJoin({
+      studyTypes: this.http.get<StudyType[]>(buildBackendUrl(`/api/study-types/user/${userId}`), {
+        withCredentials: true
+      }),
+      activeStudyTypes: this.http.get<StudyType[]>(buildBackendUrl(`/api/study-types/user/${userId}/active`), {
+        withCredentials: true
+      })
+    }).pipe(
+      tap(({ studyTypes, activeStudyTypes }) => {
+        this.studyTypesSubject.next(studyTypes);
+        this.activeStudyTypesSubject.next(activeStudyTypes);
+      }),
+      map(({ studyTypes }) => studyTypes)
+    );
+  }
+
+  createStudyType(userId: number, name: string): Observable<StudyType> {
     const trimmedName = name.trim();
 
     if (!trimmedName) {
-      return;
+      return throwError(() => new Error('Study type name is required.'));
     }
 
-    const newStudyType: StudyType = {
-      id: this.nextId++,
-      name: trimmedName,
-      active: true
-    };
-
-    this.studyTypesSubject.next([...this.studyTypesSubject.value, newStudyType]);
-  }
-
-  updateStudyType(id: number, name: string): void {
-    const trimmedName = name.trim();
-
-    if (!trimmedName) {
-      return;
-    }
-
-    this.studyTypesSubject.next(
-      this.studyTypesSubject.value.map((studyType) =>
-        studyType.id === id
-          ? {
-              ...studyType,
-              name: trimmedName
-            }
-          : studyType
+    return this.http
+      .post<StudyType>(
+        buildBackendUrl('/api/study-types'),
+        { userId, name: trimmedName },
+        { withCredentials: true }
       )
-    );
+      .pipe(switchMap((studyType) => this.refreshAfterMutation(userId, studyType)));
   }
 
-  deleteStudyType(id: number): void {
-    this.studyTypesSubject.next(
-      this.studyTypesSubject.value.filter((studyType) => studyType.id !== id)
-    );
+  updateStudyType(userId: number, id: number, name: string): Observable<StudyType> {
+    const trimmedName = name.trim();
+
+    if (!trimmedName) {
+      return throwError(() => new Error('Study type name is required.'));
+    }
+
+    return this.http
+      .put<StudyType>(buildBackendUrl(`/api/study-types/${id}`), null, {
+        params: { name: trimmedName },
+        withCredentials: true
+      })
+      .pipe(switchMap((studyType) => this.refreshAfterMutation(userId, studyType)));
+  }
+
+  setStudyTypeActive(userId: number, id: number, active: boolean): Observable<StudyType> {
+    return this.http
+      .put<StudyType>(buildBackendUrl(`/api/study-types/${id}/active`), null, {
+        params: { active },
+        withCredentials: true
+      })
+      .pipe(switchMap((studyType) => this.refreshAfterMutation(userId, studyType)));
+  }
+
+  private refreshAfterMutation(userId: number, studyType: StudyType): Observable<StudyType> {
+    return this.loadStudyTypes(userId).pipe(map(() => studyType));
   }
 }

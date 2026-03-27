@@ -33,6 +33,11 @@ public class UserService {
 
     }
 
+    public User getByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User does not exist with email: " + email));
+    }
+
     public User findOrCreateUser(String name, String email, String provider, String providerId) {
 
         return userRepository.findByEmail(email)

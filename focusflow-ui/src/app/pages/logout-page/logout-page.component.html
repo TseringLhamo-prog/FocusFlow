@@ -2,25 +2,19 @@
   <header class="page-header">
     <p class="eyebrow">Logout</p>
     <h2 class="page-title">Leave your session cleanly.</h2>
-    <p class="page-subtitle">
-      A dedicated logout page gives you a clear place for session-ending actions and confirmation
-      states.
-    </p>
+    <p class="page-subtitle">Go back if you are not ready, or sign out from your account here.</p>
   </header>
 
   <section class="logout-layout">
     <article class="page-panel logout-panel">
       <div>
         <h3 class="section-title">Ready to sign out?</h3>
-        <p class="section-subtitle">
-          Use this route when you want a visible confirmation step instead of hiding logout inside
-          a small menu item.
-        </p>
+        <p class="section-subtitle">You can return to the app or sign out now.</p>
       </div>
 
       <div class="logout-actions">
+        <button type="button" class="ghost" (click)="goBack()">Back</button>
         <button type="button" class="primary" (click)="logout()">Log out</button>
-        <a class="text-link" routerLink="/">Return to landing</a>
       </div>
 
       @if (hasLoggedOut) {
@@ -30,20 +24,5 @@
         </div>
       }
     </article>
-
-    <aside class="page-panel summary-panel">
-      <h3 class="section-title">Why keep a logout route?</h3>
-      <div class="summary-list">
-        <article class="summary-card">
-          <strong>Predictable navigation</strong>
-          <p>Users know exactly where account exit actions live.</p>
-        </article>
-
-        <article class="summary-card">
-          <strong>Better confirmation</strong>
-          <p>You have room for “signed out” messaging, cleanup, and next-step links.</p>
-        </article>
-      </div>
-    </aside>
   </section>
 </section>

@@ -1,5 +1,6 @@
 package com.example.focusflow.Model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -23,6 +24,9 @@ public class StudySession {
 
     private Integer durationMinutes;
 
+    @Column(name = "session_type", nullable = false)
+    private String sessionType;
+
     @ManyToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
     private User user;
@@ -38,6 +42,7 @@ public class StudySession {
         this.user = user;
         this.studyType = studyType;
         this.startTime = startTime;
+        this.sessionType = "study";
     }
 
     public Long getId() {
@@ -70,6 +75,14 @@ public class StudySession {
 
     public void setDurationMinutes(Integer durationMinutes) {
         this.durationMinutes = durationMinutes;
+    }
+
+    public String getSessionType() {
+        return sessionType;
+    }
+
+    public void setSessionType(String sessionType) {
+        this.sessionType = sessionType;
     }
 
     public User getUser() {

@@ -1,20 +1,26 @@
+import { Location } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { UserService } from '../../services/user.service';
 
 @Component({
   selector: 'app-logout-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './logout-page.component.html',
   styleUrl: './logout-page.component.css'
 })
 export class LogoutPageComponent {
-  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  private readonly userService = inject(UserService);
 
   protected hasLoggedOut = false;
 
+  protected goBack(): void {
+    this.location.back();
+  }
+
   protected logout(): void {
     this.hasLoggedOut = true;
-    void this.router.navigate(['/']);
+    this.userService.logout();
   }
 }

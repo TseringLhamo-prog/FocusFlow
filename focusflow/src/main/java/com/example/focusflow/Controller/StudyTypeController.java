@@ -5,11 +5,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.focusflow.DTO.CreateStudyTypeRequest;
 import com.example.focusflow.Model.StudyType;
 import com.example.focusflow.Model.User;
-import com.example.focusflow.Service.StudySessionService;
 import com.example.focusflow.Service.StudyTypeSession;
 import com.example.focusflow.Service.UserService;
 import java.util.List;
-import java.util.concurrent.atomic.LongAdder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
-@RequestMapping("/studyTypes")
+@RequestMapping({ "/studyTypes", "/study-types", "/api/studyTypes", "/api/study-types" })
 public class StudyTypeController {
 
     private final StudyTypeSession studyTypeSession;
@@ -70,10 +68,20 @@ public class StudyTypeController {
         return studyTypeSession.update(id, name);
     }
 
+    @PutMapping("/{id}/active")
+    public StudyType setStudyTypeActive(@PathVariable Long id, @RequestParam boolean active) {
+        return studyTypeSession.setActive(id, active);
+    }
+
     // ✅ DELETE (soft)
+    @PutMapping("/{id}/deactivate")
+    public StudyType deactivateStudyType(@PathVariable Long id) {
+        return studyTypeSession.deactivate(id);
+    }
+
     @DeleteMapping("/{id}")
-    public void deactivateStudyType(@PathVariable Long id) {
-        studyTypeSession.deactivate(id);
+    public StudyType deactivateStudyTypeLegacy(@PathVariable Long id) {
+        return studyTypeSession.deactivate(id);
     }
 
 }

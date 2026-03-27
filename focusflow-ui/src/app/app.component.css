@@ -88,6 +88,33 @@
   line-height: 1.6;
 }
 
+.user-card {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.user-card strong,
+.user-card p {
+  margin: 0;
+}
+
+.user-card p {
+  color: var(--muted);
+  word-break: break-word;
+}
+
+.user-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 .nav-list {
   display: grid;
   gap: 12px;

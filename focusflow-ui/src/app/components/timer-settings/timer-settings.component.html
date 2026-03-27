@@ -20,10 +20,12 @@
   </label>
 
   <div class="actions">
-    <button type="button" class="primary" (click)="saveSettings()">Save settings</button>
+    <button type="button" class="primary" (click)="saveSettings()" [disabled]="isSaving">
+      {{ isSaving ? 'Saving...' : 'Save settings' }}
+    </button>
 
     @if (saveMessage) {
-      <p class="save-message">{{ saveMessage }}</p>
+      <p class="save-message" [class.error]="saveMessageTone === 'error'">{{ saveMessage }}</p>
     }
   </div>
 </form>

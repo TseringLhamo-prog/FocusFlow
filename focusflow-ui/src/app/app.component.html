@@ -23,6 +23,14 @@
         Keep focus sessions, progress, and group accountability in one place.
       </p>
 
+      @if (currentUser$ | async; as currentUser) {
+        <section class="user-card">
+          <span class="user-label">Signed in</span>
+          <strong>{{ currentUser.name }}</strong>
+          <p>{{ currentUser.email }}</p>
+        </section>
+      }
+
       <nav class="nav-list" aria-label="Primary navigation">
         @for (item of navigationItems; track item.path) {
           <a

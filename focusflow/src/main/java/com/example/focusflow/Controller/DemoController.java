@@ -26,10 +26,4 @@ public class DemoController {
     public void page3(HttpServletResponse response) throws IOException {
         response.sendRedirect("http://localhost:4200/timer");
     }
-
-    @GetMapping("/logout")
-    public String page4() {
-        return "logged out";
-    }
-
 }

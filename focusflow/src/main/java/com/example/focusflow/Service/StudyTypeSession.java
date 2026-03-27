@@ -56,10 +56,16 @@ public class StudyTypeSession {
     }
 
     // ✅ SOFT DELETE (🔥 BEST PRACTICE FOR YOUR DESIGN)
-    public void deactivate(Long id) {
+    public StudyType deactivate(Long id) {
         StudyType existing = getById(id);
         existing.setActive(false);
-        studyTypeRepository.save(existing);
+        return studyTypeRepository.save(existing);
+    }
+
+    public StudyType setActive(Long id, boolean active) {
+        StudyType existing = getById(id);
+        existing.setActive(active);
+        return studyTypeRepository.save(existing);
     }
 
 }

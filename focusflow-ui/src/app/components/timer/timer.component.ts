@@ -1,6 +1,9 @@
-import { Component } from '@angular/core';
-import { TimerService, TimerSettings } from '../../services/timer.service';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { TimerService, TimerSettings } from '../../services/timer.service';
+
+export type TimerPhase = 'study' | 'break' | 'longBreak';
+export type StudySegmentStopReason = 'pause' | 'complete' | 'reset';
 
 @Component({
   selector: 'app-timer',
@@ -9,18 +12,23 @@ import { Subscription } from 'rxjs';
   templateUrl: './timer.component.html',
   styleUrl: './timer.component.css'
 })
-
 export class TimerComponent {
-  subscription!: Subscription;
+  @Output() readonly studySegmentStarted = new EventEmitter<void>();
+  @Output() readonly studySegmentStopped = new EventEmitter<StudySegmentStopReason>();
+
+  private subscription!: Subscription;
+  private intervalId: number | null = null;
 
   constructor(private timerService: TimerService) {}
 
   settings!: TimerSettings;
+  minutes = 30;
+  seconds = 59;
+  mode: TimerPhase = 'study';
+  sessionCount = 0;
+  isRunning = false;
 
-  minutes: number = 30;
-  seconds: number = 59;
-
-  ngOnInit() {
+  ngOnInit(): void {
     this.subscription = this.timerService.settings$.subscribe((settings) => {
       this.settings = settings;
 
@@ -30,13 +38,6 @@ export class TimerComponent {
       }
     });
   }
-
-  mode: 'study' | 'break' | 'longBreak' = 'study';
-
-  sessionCount = 0;
-
-  intervalId: any;
-  isRunning = false;
 
   get displaySeconds(): string {
     return this.seconds < 10 ? `0${this.seconds}` : `${this.seconds}`;
@@ -54,33 +55,48 @@ export class TimerComponent {
     return 'Focus session';
   }
 
-  startTimer() {
-    if (this.isRunning) return;
+  startTimer(): void {
+    if (this.isRunning) {
+      return;
+    }
+
+    if (this.mode === 'study') {
+      this.studySegmentStarted.emit();
+    }
 
     this.isRunning = true;
-
-    this.intervalId = setInterval(() => {
+    this.intervalId = window.setInterval(() => {
       this.tick();
     }, 1000);
   }
 
-  pauseTimer() {
-    clearInterval(this.intervalId);
+  pauseTimer(): void {
+    if (!this.isRunning) {
+      return;
+    }
+
+    if (this.mode === 'study') {
+      this.studySegmentStopped.emit('pause');
+    }
+
+    this.clearInterval();
     this.isRunning = false;
   }
 
-  resetTimer() {
-    clearInterval(this.intervalId);
-    this.isRunning = false;
+  resetTimer(): void {
+    if (this.isRunning && this.mode === 'study') {
+      this.studySegmentStopped.emit('reset');
+    }
 
+    this.clearInterval();
+    this.isRunning = false;
     this.mode = 'study';
     this.sessionCount = 0;
-
     this.minutes = this.settings.studyTimer.minutes;
     this.seconds = this.settings.studyTimer.seconds;
   }
 
-  tick() {
+  tick(): void {
     if (this.seconds === 0) {
       if (this.minutes === 0) {
         this.handleTimerComplete();
@@ -94,8 +110,11 @@ export class TimerComponent {
     }
   }
 
-  handleTimerComplete() {
-    if (this.mode === 'study') {
+  handleTimerComplete(): void {
+    const completedMode = this.mode;
+
+    if (completedMode === 'study') {
+      this.studySegmentStopped.emit('complete');
       this.sessionCount++;
 
       if (this.sessionCount % this.settings.interval.numOfIntervalsForLongBreak === 0) {
@@ -111,10 +130,22 @@ export class TimerComponent {
       this.mode = 'study';
       this.minutes = this.settings.studyTimer.minutes;
       this.seconds = this.settings.studyTimer.seconds;
+
+      if (this.isRunning) {
+        this.studySegmentStarted.emit();
+      }
     }
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     this.subscription.unsubscribe();
+    this.clearInterval();
+  }
+
+  private clearInterval(): void {
+    if (this.intervalId !== null) {
+      window.clearInterval(this.intervalId);
+      this.intervalId = null;
+    }
   }
 }

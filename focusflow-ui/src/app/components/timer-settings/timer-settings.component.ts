@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { TimerService, TimerSettings } from '../../services/timer.service';
 
 @Component({
@@ -13,6 +14,8 @@ import { TimerService, TimerSettings } from '../../services/timer.service';
 })
 
 export class TimerSettingsComponent {
+  private settingsSubscription?: Subscription;
+
   settings!: TimerSettings;
 
   studyMinutes!: number;
@@ -20,40 +23,85 @@ export class TimerSettingsComponent {
   longBreakMinutes!: number;
   intervalCount!: number;
   saveMessage = '';
+  saveMessageTone: 'success' | 'error' = 'success';
+  isSaving = false;
 
   constructor(private timerService: TimerService) {}
 
   ngOnInit() {
-    this.settings = this.timerService.getSettings();
+    this.settingsSubscription = new Subscription();
 
-    this.studyMinutes = this.settings.studyTimer.minutes;
-    this.breakMinutes = this.settings.breakTimer.minutes;
-    this.longBreakMinutes = this.settings.longBreakTimer.minutes;
-    this.intervalCount = this.settings.interval.numOfIntervalsForLongBreak;
+    this.settingsSubscription.add(this.timerService.settings$.subscribe((settings) => {
+      this.settings = settings;
+      this.studyMinutes = settings.studyTimer.minutes;
+      this.breakMinutes = settings.breakTimer.minutes;
+      this.longBreakMinutes = settings.longBreakTimer.minutes;
+      this.intervalCount = settings.interval.numOfIntervalsForLongBreak;
+    }));
+
+    this.settingsSubscription.add(this.timerService.loadSettings().subscribe({
+      error: () => {
+        this.saveMessageTone = 'error';
+        this.saveMessage = 'We could not load your saved timer settings right now.';
+      }
+    }));
   }
 
   saveSettings() {
+    if (!this.settings) {
+      return;
+    }
+
     const newSettings: TimerSettings = {
       studyTimer: {
-        minutes: this.studyMinutes,
+        minutes: this.normalizePositiveValue(this.studyMinutes, this.settings.studyTimer.minutes),
         seconds: 0
       },
       breakTimer: {
-        minutes: this.breakMinutes,
+        minutes: this.normalizePositiveValue(this.breakMinutes, this.settings.breakTimer.minutes),
         seconds: 0
       },
       longBreakTimer: {
-        minutes: this.longBreakMinutes,
+        minutes: this.normalizePositiveValue(this.longBreakMinutes, this.settings.longBreakTimer.minutes),
         seconds: 0
       },
       interval: {
-        numOfIntervalsForLongBreak: this.intervalCount,
+        numOfIntervalsForLongBreak: this.normalizePositiveValue(
+          this.intervalCount,
+          this.settings.interval.numOfIntervalsForLongBreak
+        ),
         numOfStudySessions: this.settings.interval.numOfStudySessions
       }
     };
 
-    this.timerService.updateSettings(newSettings);
-    this.saveMessage = 'Settings saved. Your next timer cycle will use these values.';
+    this.isSaving = true;
+    this.saveMessage = '';
+
+    this.timerService.saveSettings(newSettings).subscribe({
+      next: () => {
+        this.isSaving = false;
+        this.saveMessageTone = 'success';
+        this.saveMessage = 'Settings saved to the database for your account.';
+      },
+      error: () => {
+        this.isSaving = false;
+        this.saveMessageTone = 'error';
+        this.saveMessage = 'We could not save your settings right now. Please try again.';
+      }
+    });
   }
 
+  ngOnDestroy(): void {
+    this.settingsSubscription?.unsubscribe();
+  }
+
+  private normalizePositiveValue(value: number, fallback: number): number {
+    const normalized = Math.floor(Number(value));
+
+    if (!Number.isFinite(normalized) || normalized < 1) {
+      return fallback;
+    }
+
+    return normalized;
+  }
 }

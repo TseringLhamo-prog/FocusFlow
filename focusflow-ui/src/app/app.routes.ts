@@ -12,12 +12,12 @@ export const routes: Routes = [
     component: TimerPageComponent
   },
   {
-    path: 'settings',
-    component: SettingsPageComponent
-  },
-  {
     path: 'insights',
     component: InsightsPageComponent
+  },
+  {
+    path: 'settings',
+    component: SettingsPageComponent
   },
   {
     path: 'group-chat',

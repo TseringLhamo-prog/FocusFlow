@@ -28,3 +28,7 @@
   color: var(--accent-strong);
   font-weight: 600;
 }
+
+.save-message.error {
+  color: #b42318;
+}
