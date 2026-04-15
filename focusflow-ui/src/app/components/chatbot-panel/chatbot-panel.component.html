@@ -1,0 +1,77 @@
+@if (isOpen) {
+  <button
+    type="button"
+    class="chatbot-backdrop"
+    aria-label="Close Jen"
+    (click)="close.emit()"
+  ></button>
+
+  <aside class="chatbot-panel" role="dialog" aria-label="Jen study helper">
+    <header class="panel-header">
+      <div>
+        <p class="eyebrow">Study Helper</p>
+        <h2>Jen</h2>
+        <p class="panel-copy">
+          Get quick help with study plans, concept breakdowns, mini quizzes, and focus resets.
+        </p>
+      </div>
+
+      <div class="panel-actions">
+        <button type="button" class="ghost panel-button" (click)="startFresh()">New chat</button>
+        <button type="button" class="ghost panel-button" (click)="close.emit()">Close</button>
+      </div>
+    </header>
+
+    <div class="quick-prompts" aria-label="Suggested prompts">
+      @for (prompt of quickPrompts; track prompt) {
+        <button type="button" class="ghost prompt-chip" (click)="useQuickPrompt(prompt)">
+          {{ prompt }}
+        </button>
+      }
+    </div>
+
+    <div class="message-viewport" #messageViewport>
+      @if (messages$ | async; as messages) {
+        @for (message of messages; track message.id) {
+          <article class="message" [class.message-user]="message.sender === 'user'">
+            <div class="message-meta">
+              <strong>{{ message.sender === 'jen' ? 'Jen' : 'You' }}</strong>
+              <span>{{ message.timestamp }}</span>
+            </div>
+            <p>{{ message.text }}</p>
+          </article>
+        }
+      }
+
+      @if (isSending$ | async) {
+        <article class="message typing-message">
+          <div class="message-meta">
+            <strong>Jen</strong>
+            <span>typing</span>
+          </div>
+          <p>Thinking through that now...</p>
+        </article>
+      }
+    </div>
+
+    @if (error$ | async; as error) {
+      @if (error) {
+        <p class="error-message">{{ error }}</p>
+      }
+    }
+
+    <div class="composer">
+      <textarea
+        rows="3"
+        [(ngModel)]="draft"
+        placeholder="Ask Jen for help with your next study step..."
+        aria-label="Message Jen"
+        (keydown)="handleComposerKeydown($event)"
+      ></textarea>
+
+      <button type="button" class="primary" (click)="submitDraft()" [disabled]="!draft.trim()">
+        Send
+      </button>
+    </div>
+  </aside>
+}

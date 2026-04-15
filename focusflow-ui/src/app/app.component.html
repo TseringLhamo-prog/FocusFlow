@@ -44,10 +44,22 @@
           </a>
         }
       </nav>
+
+      <button type="button" class="chatbot-launcher" (click)="toggleChatbot()">
+        <span class="launcher-kicker">Study Helper</span>
+        <strong>{{ isChatbotOpen ? 'Hide Jen' : 'Open Jen' }}</strong>
+        <span class="launcher-copy">
+          Ask for study plans, quick explanations, and help staying on track.
+        </span>
+      </button>
     </aside>
   }
 
   <main [class.auth-content]="isPublicRoute" [class.content]="!isPublicRoute">
     <router-outlet></router-outlet>
   </main>
+
+  @if (!isPublicRoute) {
+    <app-chatbot-panel [isOpen]="isChatbotOpen" (close)="closeChatbot()" />
+  }
 </div>

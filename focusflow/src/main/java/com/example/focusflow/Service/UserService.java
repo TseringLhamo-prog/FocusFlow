@@ -38,6 +38,11 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("User does not exist with email: " + email));
     }
 
+    public User getByProviderId(String providerId) {
+        return userRepository.findByProviderId(providerId)
+                .orElseThrow(() -> new RuntimeException("User does not exist with provider id: " + providerId));
+    }
+
     public User findOrCreateUser(String name, String email, String provider, String providerId) {
 
         return userRepository.findByEmail(email)

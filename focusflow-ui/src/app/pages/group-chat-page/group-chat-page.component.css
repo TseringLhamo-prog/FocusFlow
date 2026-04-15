@@ -1,17 +1,195 @@
 .chat-layout {
   display: grid;
   gap: 24px;
-  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
 }
 
-.thread-panel {
+.rooms-column,
+.thread-panel,
+.create-room-panel,
+.room-list-panel,
+.timer-panel {
   display: grid;
   gap: 20px;
 }
 
-.message-list {
+.panel-head,
+.thread-header,
+.room-card-head,
+.room-actions,
+.thread-actions,
+.timer-detail-grid,
+.composer {
+  display: flex;
+  gap: 12px;
+}
+
+.panel-head,
+.thread-header,
+.room-card-head {
+  align-items: start;
+  justify-content: space-between;
+}
+
+.form-grid,
+.room-list,
+.message-list,
+.member-list {
   display: grid;
   gap: 14px;
+}
+
+.form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field span,
+.room-stats,
+.timer-phase,
+.detail-card span,
+.chat-gate p {
+  color: var(--muted);
+}
+
+.field span,
+.timer-phase,
+.status-pill {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.room-card,
+.timer-card,
+.detail-card,
+.chat-gate,
+.empty-state {
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.room-card {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.room-card-active {
+  border-color: rgba(17, 94, 89, 0.28);
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.12), rgba(255, 255, 255, 0.82));
+}
+
+.room-card h4,
+.room-card p,
+.timer-card p,
+.detail-card strong,
+.empty-state h3,
+.empty-state p,
+.chat-gate strong,
+.chat-gate p {
+  margin: 0;
+}
+
+.room-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.95rem;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.12);
+  color: var(--accent-strong);
+}
+
+.room-actions {
+  justify-content: flex-end;
+}
+
+.thread-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.member-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.member-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid rgba(17, 94, 89, 0.14);
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.08);
+  color: var(--accent-strong);
+  font-size: 0.9rem;
+}
+
+.danger-button {
+  color: #9f1239;
+  border-color: rgba(159, 18, 57, 0.16);
+}
+
+.thread-panel {
+  align-content: start;
+}
+
+.timer-card {
+  display: grid;
+  gap: 10px;
+  padding: 22px;
+  background: linear-gradient(135deg, rgba(22, 48, 43, 0.92), rgba(17, 94, 89, 0.92));
+  color: #f8fffd;
+}
+
+.timer-card-break {
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.92), rgba(240, 196, 107, 0.9));
+  color: #16302b;
+}
+
+.timer-card-break .timer-phase,
+.timer-card-break p {
+  color: rgba(22, 48, 43, 0.82);
+}
+
+.timer-value {
+  font-size: clamp(2.8rem, 7vw, 4.8rem);
+  line-height: 1;
+}
+
+.timer-detail-grid {
+  flex-wrap: wrap;
+}
+
+.detail-card {
+  flex: 1 1 160px;
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+}
+
+.detail-card strong {
+  font-size: 1.2rem;
+}
+
+.message-list {
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 6px;
 }
 
 .message {
@@ -45,26 +223,50 @@
   line-height: 1.6;
 }
 
-.composer {
+.chat-gate {
   display: grid;
-  gap: 12px;
-  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 16px 18px;
 }
 
-.prompts-panel {
-  display: grid;
-  align-content: start;
-  gap: 18px;
+.chat-gate-break {
+  border-color: rgba(17, 94, 89, 0.24);
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.12), rgba(240, 196, 107, 0.14));
 }
 
 .prompt-list {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
 .prompt-button {
-  width: 100%;
-  justify-self: stretch;
+  min-height: 42px;
+}
+
+.composer {
+  align-items: end;
+}
+
+.composer textarea {
+  flex: 1 1 auto;
+  min-height: 88px;
+  resize: vertical;
+}
+
+.empty-state,
+.active-room-empty {
+  padding: 24px;
+}
+
+.feedback-message {
+  margin: 0;
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.feedback-message.error {
+  color: #b42318;
 }
 
 @media (max-width: 960px) {
@@ -72,11 +274,21 @@
     grid-template-columns: 1fr;
   }
 
+  .form-grid,
   .composer {
     grid-template-columns: 1fr;
+    flex-direction: column;
   }
 
   .message {
     max-width: 100%;
+  }
+
+  .room-stats,
+  .room-actions,
+  .thread-actions,
+  .timer-detail-grid,
+  .prompt-list {
+    flex-direction: column;
   }
 }

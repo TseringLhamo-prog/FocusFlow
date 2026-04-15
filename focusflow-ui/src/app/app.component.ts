@@ -1,6 +1,7 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ChatbotPanelComponent } from './components/chatbot-panel/chatbot-panel.component';
 import { UserService } from './services/user.service';
 
 type NavigationItem = {
@@ -12,7 +13,7 @@ type NavigationItem = {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [AsyncPipe, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [AsyncPipe, RouterOutlet, RouterLink, RouterLinkActive, ChatbotPanelComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
@@ -22,6 +23,7 @@ export class AppComponent {
 
   readonly title = 'FocusFlow';
   readonly currentUser$ = this.userService.currentUser$;
+  protected isChatbotOpen = false;
   readonly navigationItems: NavigationItem[] = [
     {
       label: 'Timer',
@@ -32,6 +34,11 @@ export class AppComponent {
       label: 'Insights',
       path: '/insights',
       description: 'Review progress and streaks.'
+    },
+    {
+      label: 'Shared Rooms',
+      path: '/group-chat',
+      description: 'Join a synchronized study room.'
     },
     {
       label: 'Settings',
@@ -57,5 +64,13 @@ export class AppComponent {
     const currentPath = this.router.url.split('?')[0];
 
     return currentPath === '/' || currentPath === '/login' || currentPath === '/logout';
+  }
+
+  protected toggleChatbot(): void {
+    this.isChatbotOpen = !this.isChatbotOpen;
+  }
+
+  protected closeChatbot(): void {
+    this.isChatbotOpen = false;
   }
 }

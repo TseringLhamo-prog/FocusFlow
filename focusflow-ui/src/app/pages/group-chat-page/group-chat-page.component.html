@@ -1,53 +1,250 @@
 <section class="page">
   <header class="page-header">
-    <p class="eyebrow">Group Chat</p>
-    <h2 class="page-title">Study together without losing momentum.</h2>
+    <p class="eyebrow">Shared Study Rooms</p>
+    <h2 class="page-title">Join a room, follow one timer, and talk only on breaks.</h2>
     <p class="page-subtitle">
-      The route uses the Angular-friendly name <strong>`group-chat`</strong> while the page title
-      stays readable for people.
+      Each room starts its Pomodoro cycle the moment it is created. The timer runs automatically,
+      and chat opens only when the room is in a break phase.
     </p>
   </header>
 
   <section class="chat-layout">
-    <article class="page-panel thread-panel">
-      <div class="thread-header">
-        <div>
-          <h3 class="section-title">Focus Circle</h3>
-          <p class="section-subtitle">3 people active right now</p>
+    <aside class="rooms-column">
+      <section class="page-panel create-room-panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="section-title">Create a room</h3>
+            <p class="section-subtitle">You become the owner and the timer starts immediately.</p>
+          </div>
         </div>
-      </div>
 
-      <div class="message-list">
-        @for (message of messages; track message.author + message.time) {
-          <article class="message" [class.message-self]="message.isCurrentUser">
-            <div class="message-meta">
-              <strong>{{ message.author }}</strong>
-              <span>{{ message.time }}</span>
-            </div>
-            <p>{{ message.text }}</p>
-          </article>
+        <div class="form-grid">
+          <label class="field">
+            <span>Room name</span>
+            <input
+              type="text"
+              [(ngModel)]="createRoomName"
+              name="createRoomName"
+              placeholder="Organic Chemistry Sprint"
+            >
+          </label>
+
+          <label class="field">
+            <span>Study duration (minutes)</span>
+            <input
+              type="number"
+              [(ngModel)]="createStudyDurationMinutes"
+              name="createStudyDurationMinutes"
+              min="1"
+            >
+          </label>
+
+          <label class="field">
+            <span>Break duration (minutes)</span>
+            <input
+              type="number"
+              [(ngModel)]="createBreakDurationMinutes"
+              name="createBreakDurationMinutes"
+              min="1"
+            >
+          </label>
+
+          <label class="field">
+            <span>Max capacity</span>
+            <input
+              type="number"
+              [(ngModel)]="createMaxCapacity"
+              name="createMaxCapacity"
+              min="1"
+            >
+          </label>
+        </div>
+
+        <button type="button" class="primary" (click)="createRoom()">Create room</button>
+      </section>
+
+      <section class="page-panel room-list-panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="section-title">Active rooms</h3>
+            <p class="section-subtitle">Join a room or reopen one you already belong to.</p>
+          </div>
+
+          <button type="button" class="ghost" (click)="loadRooms()">Refresh</button>
+        </div>
+
+        @if (rooms.length) {
+          <div class="room-list">
+            @for (room of rooms; track room.id) {
+              <article class="room-card" [class.room-card-active]="activeRoom?.id === room.id">
+                <div class="room-card-head">
+                  <div>
+                    <h4>{{ room.name }}</h4>
+                    <p>Owner: {{ room.ownerName }}</p>
+                  </div>
+
+                  @if (room.joined) {
+                    <span class="status-pill">Joined</span>
+                  }
+                </div>
+
+                <div class="room-stats">
+                  <span>{{ room.memberCount }} / {{ room.maxCapacity }} members</span>
+                  <span>{{ toMinutes(room.studyDuration) }} / {{ toMinutes(room.breakDuration) }} min</span>
+                </div>
+
+                @if (room.members.length) {
+                  <div class="member-list">
+                    @for (member of room.members; track member.userId) {
+                      <span class="member-pill">
+                        {{ getMemberLabel(member, room) }}
+                      </span>
+                    }
+                  </div>
+                }
+
+                <div class="room-actions">
+                  @if (room.joined) {
+                    <button type="button" class="secondary" (click)="openJoinedRoom(room)">Open room</button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="secondary"
+                      (click)="joinRoom(room)"
+                      [disabled]="isRoomFull(room)"
+                    >
+                      {{ isRoomFull(room) ? 'Room full' : 'Join room' }}
+                    </button>
+                  }
+
+                  @if (isOwner(room)) {
+                    <button type="button" class="ghost danger-button" (click)="deleteRoom(room)">Delete room</button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <h3>No active rooms yet</h3>
+            <p>Create the first one and the shared timer will start right away.</p>
+          </div>
         }
-      </div>
-
-      <div class="composer">
-        <input
-          type="text"
-          placeholder="Share your next focus block..."
-          aria-label="Message draft"
-        >
-        <button type="button" class="primary">Send</button>
-      </div>
-    </article>
-
-    <aside class="page-panel prompts-panel">
-      <h3 class="section-title">Quick prompts</h3>
-      <p class="section-subtitle">Helpful starts for accountability without overthinking it.</p>
-
-      <div class="prompt-list">
-        @for (prompt of prompts; track prompt) {
-          <button type="button" class="ghost prompt-button">{{ prompt }}</button>
-        }
-      </div>
+      </section>
     </aside>
+
+    <article class="page-panel thread-panel">
+      @if (activeRoom) {
+        <div class="thread-header">
+          <div>
+            <h3 class="section-title">{{ activeRoom.name }}</h3>
+            <p class="section-subtitle">
+              {{ activeRoom.memberCount }} member{{ activeRoom.memberCount === 1 ? '' : 's' }} synced to one timer.
+            </p>
+
+            <div class="member-list">
+              @for (member of activeRoom.members; track member.userId) {
+                <span class="member-pill">
+                  {{ getMemberLabel(member, activeRoom) }}
+                </span>
+              }
+            </div>
+          </div>
+
+          <div class="thread-actions">
+            @if (isOwner(activeRoom)) {
+              <button type="button" class="ghost danger-button" (click)="deleteRoom(activeRoom)">Delete room</button>
+            }
+
+            <button type="button" class="ghost" (click)="leaveActiveRoom()">Leave room</button>
+          </div>
+        </div>
+
+        <section class="timer-panel">
+          <article class="timer-card" [class.timer-card-break]="isBreakPhase">
+            <span class="timer-phase">{{ timerPhase }}</span>
+            <strong class="timer-value">{{ formattedRemainingTime }}</strong>
+            <p>
+              {{ isBreakPhase ? 'Break chat is open. Check in, reset, and get ready for the next study round.' : 'Study mode is active. Chat unlocks automatically when the room reaches break time.' }}
+            </p>
+          </article>
+
+          <div class="timer-detail-grid">
+            <article class="detail-card">
+              <span>Study</span>
+              <strong>{{ toMinutes(activeRoom.studyDuration) }} min</strong>
+            </article>
+
+            <article class="detail-card">
+              <span>Break</span>
+              <strong>{{ toMinutes(activeRoom.breakDuration) }} min</strong>
+            </article>
+
+            <article class="detail-card">
+              <span>Status</span>
+              <strong>{{ (socketStatus$ | async) ?? 'disconnected' }}</strong>
+            </article>
+          </div>
+        </section>
+
+        <div class="message-list" #messageViewport>
+          @for (message of roomMessages; track message.id) {
+            <article class="message" [class.message-self]="isOwnMessage(message)">
+              <div class="message-meta">
+                <strong>{{ isOwnMessage(message) ? 'You' : message.senderName }}</strong>
+                <span>{{ message.createdAt | date: 'shortTime' }}</span>
+              </div>
+              <p>{{ message.content }}</p>
+            </article>
+          }
+        </div>
+
+        <div class="chat-gate" [class.chat-gate-break]="isBreakPhase">
+          <strong>{{ isBreakPhase ? 'Break mode: chat is enabled.' : 'Chat available during break.' }}</strong>
+          <p>
+            {{ isBreakPhase ? 'Use the break to ask a quick question, share progress, or coordinate the next sprint.' : 'Messages are blocked while the room is in study mode, and the backend rejects them too.' }}
+          </p>
+        </div>
+
+        <div class="prompt-list">
+          @for (prompt of quickPrompts; track prompt) {
+            <button type="button" class="ghost prompt-button" (click)="useQuickPrompt(prompt)" [disabled]="!isBreakPhase">
+              {{ prompt }}
+            </button>
+          }
+        </div>
+
+        <div class="composer">
+          <textarea
+            rows="3"
+            [(ngModel)]="chatDraft"
+            name="chatDraft"
+            placeholder="Share a quick check-in during the break..."
+            [disabled]="!isBreakPhase"
+            (keydown)="handleChatKeydown($event)"
+          ></textarea>
+          <button type="button" class="primary" (click)="sendMessage()" [disabled]="!isBreakPhase || !chatDraft.trim()">
+            Send
+          </button>
+        </div>
+      } @else {
+        <div class="empty-state active-room-empty">
+          <h3>No room selected</h3>
+          <p>Join an active room or create your own to open the synchronized timer and room chat.</p>
+        </div>
+      }
+    </article>
   </section>
+
+  @if (roomMessage) {
+    <p class="feedback-message">{{ roomMessage }}</p>
+  }
+
+  @if (roomError) {
+    <p class="feedback-message error">{{ roomError }}</p>
+  }
+
+  @if (chatError) {
+    <p class="feedback-message error">{{ chatError }}</p>
+  }
 </section>
